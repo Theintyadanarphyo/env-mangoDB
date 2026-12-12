@@ -4,9 +4,15 @@ on:
     branches:
       - main
       - dev
+env:
+  MONGODB_DB_NAME: MongoDB+AWSpratice
 jobs:
   test:
-    environment: testing
+    env:
+      MONGODB_CLUSTER_ADDRESS: cluster0.dxx89zj.mongodb.net
+      MONGODB_USERNAME: phyojpcloud_db_user
+      MONGODB_PASSWORD: UnlnCUNN9n2O4gB1
+      Port: 7777
     runs-on: ubuntu-latest
     steps:
       - name: Get Code
@@ -19,15 +25,26 @@ jobs:
       - name: Install dependencies
         run: npm ci
       - name: Run server
-        run: npm start & npx wait-on http://127.0.0.1:XYZ
+        run: npm start & npx wait-on http://127.0.0.1:$PORT
       - name: Run tests
         run: npm test
       - name: Output information
-        run: echo "..."
+        run: |
+          echo "MongoDB username is configured"
+          echo "MongoDB database name is configured"
+
   deploy:
     needs: test
     runs-on: ubuntu-latest
+
     steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
       - name: Output information
-        run: |        
-          echo "..."
+        env:
+          MONGODB_USERNAME: ${{ secrets.MONGODB_USERNAME }}
+          MONGODB_DB_NAME: ${{ secrets.MONGODB_DB_NAME }}
+        run: |
+          echo "MongoDB username is configured"
+          echo "MongoDB database name is configured"
