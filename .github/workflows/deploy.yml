@@ -24,10 +24,17 @@ jobs:
           key: npm-deps-${{ hashFiles('**/package-lock.json') }}
       - name: Install dependencies
         run: npm ci
+
       - name: Run server
-        run: npm start & npx wait-on http://127.0.0.1:$PORT
+        env:
+          PORT: 7777
+        run: |
+          npm start &
+          npx wait-on http://127.0.0.1:7777 --timeout 30000
+
       - name: Run tests
         run: npm test
+
       - name: Output information
         run: |
           echo "MongoDB username is configured"
