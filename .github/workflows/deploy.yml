@@ -33,9 +33,11 @@ jobs:
           npx wait-on http://127.0.0.1:7777 --timeout 30000
 
       - name: Run tests
+        env:
+          PORT: 7777
         run: npm test
 
-      - name: Output information
+      - name: Output informations
         run: |
           echo "MongoDB username is configured"
           echo "MongoDB database name is configured"

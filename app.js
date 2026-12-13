@@ -6,7 +6,10 @@ import eventRoutes from './routes/events.js';
 const app = express();
 
 app.use(bodyParser.json());
-
 app.use(eventRoutes);
 
-app.listen(process.env.PORT);
+const PORT = process.env.PORT || 7777;
+
+app.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
+});
