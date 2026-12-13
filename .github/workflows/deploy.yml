@@ -1,43 +1,52 @@
+
 name: Deployment
+
 on:
   push:
     branches:
       - main
       - dev
+
 env:
   MONGODB_DB_NAME: MongoDB+AWSpratice
+
 jobs:
   test:
+
+    runs-on: ubuntu-latest
+
     env:
       MONGODB_CLUSTER_ADDRESS: cluster0.dxx89zj.mongodb.net
-      MONGODB_USERNAME: phyojpcloud_db_user
-      MONGODB_PASSWORD: UnlnCUNN9n2O4gB1
-      Port: 7777
-    runs-on: ubuntu-latest
+      MONGODB_USERNAME: ${{ secrets.MONGODB_USERNAME }}
+      MONGODB_PASSWORD: ${{ secrets.MONGODB_PASSWORD }}
+      PORT: 7777
+
     steps:
       - name: Get Code
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
+
       - name: Cache dependencies
-        uses: actions/cache@v3
+        uses: actions/cache@v4
         with:
           path: ~/.npm
           key: npm-deps-${{ hashFiles('**/package-lock.json') }}
+          restore-keys: |
+            npm-deps-
+
       - name: Install dependencies
         run: npm ci
 
       - name: Run server
-        env:
-          PORT: 7777
+
         run: |
           npm start &
           npx wait-on http://127.0.0.1:7777 --timeout 30000
 
       - name: Run tests
-        env:
-          PORT: 7777
+
         run: npm test
 
-      - name: Output informations
+      - name: Output information
         run: |
           echo "MongoDB username is configured"
           echo "MongoDB database name is configured"
@@ -53,7 +62,8 @@ jobs:
       - name: Output information
         env:
           MONGODB_USERNAME: ${{ secrets.MONGODB_USERNAME }}
-          MONGODB_DB_NAME: ${{ secrets.MONGODB_DB_NAME }}
+          MONGODB_DB_NAME: ${{ env.MONGODB_DB_NAME }}
         run: |
           echo "MongoDB username is configured"
           echo "MongoDB database name is configured"
+
